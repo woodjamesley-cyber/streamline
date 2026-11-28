@@ -12,23 +12,33 @@ Kotlin · Jetpack Compose · Material 3 · Media3/ExoPlayer · DataStore · Coil
 minSdk 26 (Android 8.0) · targetSdk 35 · tablet-first, landscape + portrait
 ```
 
-## Download
+## Where the code and APK live
 
-| File | Where |
-| --- | --- |
-| `streamline-1.0.0-debug.apk` (34.8 MB) | attached to the [v1.0.0 release](../../releases) |
-| `streamline-1.0.0-source.zip` (13.8 MB, 535 files) | attached to the [v1.0.0 release](../../releases) |
+This repository currently holds the project documentation, licensing policy and
+release notes. The **complete source tree** and the **installable APK** were
+produced in the build environment and handed over with the chat session:
 
-The source archive contains the complete project: Gradle build, all Kotlin sources,
-resources, the generated catalogue (`catalog.json`) and its artwork.
+| File | Size | Contents |
+| --- | --- | --- |
+| `streamline-1.0.0-debug.apk` | 34.8 MB | installable debug build, Android 8.0+ |
+| `streamline-1.0.0-source.zip` | 13.8 MB | 535 files: Gradle build, all Kotlin sources, resources, catalogue, artwork |
+
+They are not attached to the release on this page: GitHub release assets can only
+be uploaded through an authenticated upload flow, which the build environment does
+not have. To put the full tree in this repository:
 
 ```bash
 unzip streamline-1.0.0-source.zip -d streamline
 cd streamline
 git init && git add -A && git commit -m "Import Streamline 1.0.0"
 git remote add origin git@github.com:woodjamesley-cyber/streamline.git
+git pull --rebase origin main
 git push -u origin HEAD:main
 ```
+
+Or give the build agent a GitHub token (Settings → Project settings → Secrets,
+name it `GH_TOKEN` with `repo` scope) and it can push the entire tree, artwork
+included, in one step.
 
 ## Install
 
@@ -68,9 +78,9 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 Signed release: export `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
 `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` then `./gradlew :app:assembleRelease`.
-Without them the release task produces an unsigned APK instead of failing. CI
-(`.github/workflows/android.yml`) runs tests, builds the debug APK on every push,
-and publishes signed APKs on `v*` tags.
+Without them the release task produces an unsigned APK instead of failing. The CI
+workflow (`.github/workflows/android.yml`) runs the tests, builds the debug APK on
+every push, and publishes signed APKs on `v*` tags.
 
 ## Project structure
 
@@ -96,12 +106,15 @@ stream. Unplayable titles are labelled *Unavailable* with a reason rather than
 shipped as dead links; unverifiable metadata (ratings, cast) is hidden, never
 invented. See [CONTENT-LICENSES.md](CONTENT-LICENSES.md).
 
-## Design
+## Design and architecture
 
 Dark charcoal surfaces, violet primary with amber accents, 2:3 posters,
-edge-to-edge shelves, and a hero that blends into the page. Full palette, type
-scale and layout rules: [docs/DESIGN.md](docs/DESIGN.md). Architecture, data flow
-and player design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+edge-to-edge shelves, and a hero that blends into the page.
+
+- Palette, type scale, layout rules: `docs/DESIGN.md`
+- Data flow, player design, persistence, performance: `docs/ARCHITECTURE.md`
+
+(Both ship in the source archive.)
 
 ## Testing
 
@@ -112,15 +125,15 @@ and player design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 `CatalogIntegrityTest` validates the real bundled catalogue (size, unique ids,
 playable titles have streams, unavailable titles explain themselves, every series
 has playable episodes). `SearchIndexTest` covers matching, filters, sorting,
-accent-insensitivity and suggestions. 18 tests, all passing.
+accent-insensitivity and suggestions. **18 tests, all passing.**
 
 ## Limitations
 
-1. Built and statically verified in a headless Linux environment — install/launch
-   on physical tablet hardware has not been performed.
+1. Built and statically verified in a headless Linux environment — install and
+   launch on physical tablet hardware has not been performed.
 2. No content ratings or cast lists: the source records do not provide them.
-3. Artwork is archival: ~10% of titles have a usable poster still; the rest use an
-   original typographic poster design.
+3. Artwork is archival: ~10% of titles carry a usable poster still; the rest use
+   an original typographic poster design.
 4. Ad breaks are Streamline's own house promos, not third-party advertising.
 5. TV seasons are partial (public-domain broadcasts only, capped at 40 episodes).
 6. Downloads/offline playback are not implemented.
